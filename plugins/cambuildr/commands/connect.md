@@ -72,7 +72,7 @@ login on the first call.
 Then check what the tenant actually exposes: read the `cambuildr://tools` resource, or
 look at which tools are registered. Note two things for the report:
 
-- whether the write tools are present (they need the `ai_mcp_write_access` feature flag);
+- whether the write tools are present (they need MCP access set to read and write);
 - whether `instruct-assistant` is present (it needs the tenant's AI opt-in, and its absence
   disables only that tool — everything else still works).
 
@@ -96,9 +96,9 @@ Report back:
 - **No browser tab opened / tools still missing** → in Claude Code, restart so it
   re-reads the config; in a Claude app, re-open the connector in **Customize → Connectors**
   and click **Connect**.
-- **The feature flag is off** (`ai_mcp_server` missing) → a tenant-level Cambuildr
-  setting; the account admin must enable it.
-- **Only read tools appear** → `ai_mcp_write_access` is off for the tenant.
+- **MCP is switched off** (the endpoint answers "Not found") → a tenant-level Cambuildr
+  setting; the account admin must switch it on under Settings → MCP.
+- **Only read tools appear** → MCP access is set to read only for the tenant.
 - **`instruct-assistant` is absent** → the tenant has not opted in to the AI assistant.
   Not a connection fault; say so and carry on with the other tools.
 - **Wrong tenant URL** → re-run this command; remove the bad server first

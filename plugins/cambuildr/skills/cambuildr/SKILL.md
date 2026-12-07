@@ -44,7 +44,7 @@ Read-only tenant reference data. Attach one once rather than re-fetching through
 | Resource | URI | Contents |
 |---|---|---|
 | Tool catalog | `cambuildr://tools` | The exact wire names of every tool, prompt and resource this tenant has. Authoritative. |
-| Tenant profile | `cambuildr://tenant` | Tenant name, public base URL, content languages, the MCP feature flags in effect, and whether write access and the AI assistant are available. |
+| Tenant profile | `cambuildr://tenant` | Tenant name, public base URL, content languages, the MCP access level, and whether write access and the AI assistant are available. |
 | Trigger action catalog | `cambuildr://trigger-actions` | The internal `name.context` trigger action keys, grouped by category. |
 | Workflow building blocks | `cambuildr://workflows/{workflow_id}/building-blocks` | Valid node kinds, action types and shapes, plus the tenant's real automated-mail, tag and campaign ids for one workflow. |
 | Dashboard datasource catalog | `cambuildr://dashboards/datasources` | Every dashboard datasource key with the question it answers, its params schema, a worked example, its marks and cost tier, plus the layout format, grid and widget limits, the cost budget and the accepted ranges. Read it before any dashboard tool. |
@@ -361,7 +361,7 @@ A workflow is a multi-step automation: one enrolling event, then a graph of acti
 
 ## Dashboards
 
-**Registered only when the tenant has the `custom_dashboards` feature enabled** (and, for the three writers, `ai_mcp_write_access`). Missing from the tool list means the feature is off, not a connection problem.
+**Registered only when the tenant has the `custom_dashboards` feature enabled** (and, for the three writers, MCP access set to read and write). Missing from the tool list means the feature is off, not a connection problem.
 
 A dashboard is one JSON document of widgets on a 12-column grid. A widget never carries a query: it names a **datasource key** and that datasource's own **params**, where it sits and how it is drawn.
 
@@ -480,7 +480,7 @@ Paginate through it — this is the direct replacement for exporting the audienc
 - **Never leave a `create-*` call as the last step.** An empty landing page, an unbound trigger, a ruleless audience and a graphless workflow all look created and do nothing.
 - **Refuse landing-page-only blocks inside an email.** Donation blocks, signup forms, countdowns, non-POLL surveys, progress bars and teasers do not exist in emails. Offer a landing page carrying the block, linked from the email.
 - **Respect tenant tool gating.** A tool the tenant disabled at `/admin/settings/mcp` is not registered at all. If a name you expect is missing, read `cambuildr://tools` rather than retrying. A tenant that has ever saved a custom tool selection there has an explicit allow-list — a newly added tool stays off for them until they enable it, even though it works for every other tenant.
-- **Write tools need the write feature flag.** With `ai_mcp_server` but not `ai_mcp_write_access`, only the read tools are registered.
+- **Write tools need read and write access.** With the tenant's MCP access set to read only, only the read tools are registered.
 - **Activate last.** `update-trigger active=true` and `update-workflow active=true` come after the content is right.
 - **Campaign mails stay in `EDITING`.** Do not promise the mail will send; the user advances it to `READY` in the admin UI.
 - **Do not paste large HTML into `instruct-assistant`.** Give it a natural-language brief and let the agent build valid content. Raw HTML belongs on a hosted page, through `set-hosted-landing-page-content`.

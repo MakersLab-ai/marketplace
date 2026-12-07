@@ -93,8 +93,8 @@ The same guided workflows also ship on the server as MCP prompts, so they reach 
 
 | Requirement | Gates |
 |---|---|
-| Feature flag `ai_mcp_server` | The MCP server itself. Without it there is no endpoint. |
-| Feature flag `ai_mcp_write_access` | Every write tool. Without it only the read tools are registered. |
+| MCP access at `/admin/settings/mcp` set to **Read only** or **Read and write** | The MCP server itself. While it is **Off** (the default) there is no endpoint. |
+| MCP access set to **Read and write** | Every write tool. On **Read only** only the read tools are registered. |
 | AI opt-in for the customer | `instruct-assistant` and `get-assistant-run`. Without it both are **absent** while everything else works. `check-landing-page`, `check-campaign-mail` and `check-triggered-mail` need the opt-in too, plus their own `ai_page_check` feature flag — missing means one of those two is off. |
 | Feature flag `custom_dashboards` | The dashboard tools and the two dashboard resources. Without it they are absent. |
 | Feature flag `compliance_overview` | `get-compliance-overview`. Without it the tool is absent. |
@@ -145,9 +145,9 @@ Two entity types have no blocks at all: a **target audience** is filter rules, a
 - **`instruct-assistant` is missing but everything else works.** The tenant has not opted in to the AI assistant. That is a tenant setting, not a connection fault, and it removes `instruct-assistant` and `get-assistant-run` — not just the one tool. Ask your Cambuildr account admin to opt in, or do the content work in the admin UI. `check-landing-page` can be missing for a related but separate reason: it needs the same opt-in **plus** its own `ai_page_check` feature flag, so it can be absent even when `instruct-assistant` is present.
 - **New tools are missing even though the plugin/skill says they exist.** If this tenant previously saved a custom tool selection at `/admin/settings/mcp`, that created an explicit allow-list — newly added tools stay off for that tenant until someone enables them there, even though they work for every other tenant. Check `cambuildr://tools` against this doc; if a documented tool is absent and none of the other gates explain it, this is almost certainly why.
 - **"AI credits exhausted."** Top up the tenant's AI credit balance. Retrying does not help.
-- **Only read tools are present.** The `ai_mcp_write_access` feature flag is off for your tenant.
+- **Only read tools are present.** MCP access is set to **Read only** at `/admin/settings/mcp`; an account admin can switch it to **Read and write**.
 - **One specific tool is missing.** It is toggled off at `/admin/settings/mcp`.
-- **"Feature `ai_mcp_server` not available."** The feature flag must be enabled for the tenant.
+- **The endpoint answers "Not found".** MCP access is **Off** for the tenant; an account admin switches it on at `/admin/settings/mcp`.
 - **Connected to the wrong tenant.** Re-run `/cambuildr:connect`; in Claude Code remove the old server first with `claude mcp remove cambuildr`, in a Claude app remove the connector in **Customize → Connectors**.
 - **No browser opened on the first tool call.** In Claude Code, restart so it re-reads the MCP config; in a Claude app, re-open the connector in **Customize → Connectors** and click **Connect**.
 - **My trigger is not firing.** Check `get-trigger`. It needs both `active: true` **and** an internal action binding. A trigger whose action came from free text is an external webhook binding and no Cambuildr event will fire it — rebind it with `set-trigger-action`.

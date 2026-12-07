@@ -25,10 +25,10 @@ tenant), use `/cambuildr:connect`.
    assuming a name exists.
 
    Optionally read `cambuildr://tenant` too, for the tenant's name, public base URL,
-   content languages and which MCP feature flags are in effect.
+   content languages and the tenant's MCP access level (`mcp_access`).
 
 4. **Note what is missing, and why:**
-   - Write tools absent → the `ai_mcp_write_access` feature flag is off.
+   - Write tools absent → the tenant's MCP access is set to read only.
    - `instruct-assistant` absent → the tenant has not opted in to the AI assistant.
      Only that tool disappears; every other tool still works. Say so plainly rather
      than reporting a broken connection.
@@ -61,5 +61,5 @@ tenant), use `/cambuildr:connect`.
 - **Tools still missing after `/cambuildr:connect`** → in Claude Code, restart so it
   re-reads the config; in a Claude app, re-open the connector in Customize → Connectors and click
   **Connect**.
-- **The feature flag is off** (`ai_mcp_server` missing) → a tenant-level Cambuildr
-  setting the account admin must enable.
+- **MCP is switched off** (the endpoint answers "Not found") → a tenant-level Cambuildr
+  setting the account admin must switch on under Settings → MCP.
