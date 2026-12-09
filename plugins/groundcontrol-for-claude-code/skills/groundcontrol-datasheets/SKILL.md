@@ -29,10 +29,9 @@ parameters, examples, filter operators, field types, paging and the workflow.
 
 ## Rules that apply to every tool
 
-- **HTTP 404 on every call = this workspace has no datasheets module.** It
-  answers `Not found`, exactly like a datasheet that does not exist. That is not
-  a bug, not a permission error and not worth retrying: say this workspace has
-  no datasheets and carry on.
+- **Datasheets exist in every workspace.** HTTP 404 (`Not found`) means that
+  datasheet doesn't exist or you can't see it (its initiative is private).
+  Check the id with the list tool; don't retry blindly.
 - **Row data is keyed by FIELD ID** (`fld_…`), never by column name.
 - **A select value is an OPTION ID** (`opt_…`), never its label — when writing
   and when filtering.
@@ -41,7 +40,9 @@ parameters, examples, filter operators, field types, paging and the workflow.
 - **Visibility is inherited from the initiative, exactly like a doc**: public
   initiative = the whole workspace, private initiative = its members, no
   initiative = you and your responsible user. There is no visibility field.
-- Managing a datasheet (update, delete) is for its creator, an owner or an admin.
+- Whoever can see a datasheet may change it: rows, fields (add, rename, options,
+  order, width, delete) and settings (name, description, initiative). Only
+  **deleting the whole datasheet** is for its creator, an owner or an admin.
 
 ## Field types
 
