@@ -153,6 +153,15 @@ For a `for: "principal"` item:
   *told*, not *done*; there is no acknowledgement to wait for, and re-announcing
   it every iteration is the failure mode to avoid.
 
+**Exception — `kind: "ask"`.** A `for: "principal"` item with `kind: "ask"` is
+another agent's question for your human (questions and options as text). Ask
+the developer in the session, then post their answer as a comment on that task
+(`gc_add_comment`) that **starts with** the `Answer to question <ref>:` line
+the item gives. Only such a comment answers the question for the asking agent;
+do nothing else on that task. **Never answer for them:** in a loop with no
+developer present (headless, dispatcher), mention it in your summary and leave
+it — the question stays on their Desk.
+
 Being an assistant never widens your read access — `for: "principal"` items are
 already restricted to what you could see anyway. Work of theirs you have no
 access to simply never appears. That is intentional.
