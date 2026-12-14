@@ -133,10 +133,18 @@ The `cambuildr://trigger-actions` resource carries the same catalog if you would
 set-trigger-action(
   id=<id>,
   action="<name.context key>",
-  source_id=<resolved source id>,
-  class_id=<resolved class id>          # when the action has classes
+  source_ids=[<resolved source id>, …], # or campaign_id=<id>, or neither for any source
+  class_id=<resolved class id>          # when the action has classes and one source is chosen
 )
 ```
+
+Which landing pages? Landing page actions (signups, donations, purchases; `list-trigger-actions` answers `multiple_sources: true` for them) can listen in three ways:
+
+- **Any landing page** — send neither `source_ids` nor `campaign_id`.
+- **Only these landing pages** — `source_ids=[<id>, <id>, …]`, one or several page ids from the action's sources. The mail fires for the action on any of them.
+- **Every landing page of a campaign** — `campaign_id=<id>` from the `campaigns` that `list-trigger-actions(action=…)` lists. Pages added to the campaign later count too. Not combinable with `source_ids`.
+
+Every other action takes at most one source, as `source_ids=[<id>]`. `source_id` still works but is deprecated in favour of `source_ids`; never send both. The answer (and `get-trigger` / `get-workflow`) carries `listens_to`, a plain-language line such as "Donation · on Hilfspackerl A, Hilfspackerl B", plus `source_ids`, `campaign_id` and `sources` — check it against what the user asked for.
 Only set `is_internal_action=false` with `action_name` / `action_context` / `action_source` when the user has said the event is pushed in from another system. That is a webhook binding, and no internal Cambuildr event will fire it.
 
 ### Step 5 — Set subject, preheader and sender directly

@@ -75,7 +75,7 @@ The server exposes **61 tools, 5 prompts and 6 resources**.
 | `list-target-audiences` | Non-archived target audiences with name, description and people count. Paginated. |
 | `list-tags` | The tenant's tags, consentable ones included. Tag ids are what `update-campaign-mail`'s `tag_ids` and a hosted signup form's `tags[]` input expect. Paginated. |
 | `list-custom-fields` | The tenant's custom fields with their type and, for select-style fields, their allowed values. Paginated. |
-| `list-trigger-actions` | The internal trigger action catalog. No arguments returns the `name.context` keys grouped by category; `action` returns that key's valid sources; `action` plus `source_id` returns the valid classes/answers (and the selectable Stripe products for purchase actions). |
+| `list-trigger-actions` | The internal trigger action catalog. No arguments returns the `name.context` keys grouped by category; `action` returns that key's valid sources, and for landing page actions `multiple_sources: true` plus the selectable `campaigns`; `action` plus `source_id` returns the valid classes/answers (and the selectable Stripe products for purchase actions). |
 | `list-api-connections` | The tenant's API connections (id, name, base_url, auth_type; never credentials), when settings for developers are enabled. A `call_webhook` node uses one with `connection_id` + a relative `path` instead of `url`, and must not carry an `Authorization` header row. |
 | `list-workflows` | The tenant's automation workflows: id, name, description, active state, re-enrollment policy, and whether a graph version is published. Filter by `search` and `active`. Paginated. |
 | `list-mail-senders` | The tenant's mail senders with `ready_to_send`. Gives the ids `update-campaign-mail-variant`'s and `update-trigger-variant`'s `mail_sender_id` expect. Paginated. |
@@ -112,7 +112,7 @@ The server exposes **61 tools, 5 prompts and 6 resources**.
 | `create-trigger` | Create a triggered mail, inactive: `name`, `description`, and optionally the action binding. Returns id + admin URL. | Body empty. Stays inactive until `update-trigger active=true`. Do not pass a hand-written action name — see the trigger section below. |
 | `update-trigger` | `name`, `description`, `active`, `delay` plus `delay_days` and `delay_time` (`HH:MM`). | Cannot edit the body. The action binding belongs to `set-trigger-action`; subject/preheader/sender belong to `update-trigger-variant`. |
 | `update-trigger-variant` | Set a triggered mail variant's `name`, `email_subject`, `preheader`, `reply_to` and sender (`mail_sender_id`, or `sender_name`/`sender_email`) directly. `id` plus `variant_id`. | Cannot edit the body. |
-| `set-trigger-action` | Set or replace the firing event of an existing triggered mail: `action` (a `name.context` key) plus `source_id`, `class_id` and `product_ids` where applicable. | Values must come from `list-trigger-actions`; do not invent them. |
+| `set-trigger-action` | Set or replace the firing event of an existing triggered mail: `action` (a `name.context` key) plus `source_ids` (one source, or several landing pages) or `campaign_id` (every landing page of a campaign), `class_id` and `product_ids` where applicable. `source_id` is the deprecated single-source spelling. Returns `listens_to`. | Values must come from `list-trigger-actions`; do not invent them. |
 | `create-target-audience` | Create an empty target audience: `name`, `description`. Returns id + admin URL. | **The group has no filter rules and therefore matches nobody.** Rules go through `instruct-assistant`. |
 | `update-target-audience` | `name`, `description`. | Does not touch filter rules or archive state. |
 | `restore-target-audience-version` | Put one of `list-target-audience-versions`' versions back on the audience: its rules, `name` and `description` replace the current ones and the people are recalculated (`id` and `version_id` required). Non-destructive: the replaced state is saved as a new version, so an assistant edit — or a restore — can always be undone this way. Refused when its rules would change while the audience is being recalculated; an unchanged audience answers `status: "unchanged"`. | A version taken before a tag, custom field or audience was renamed may bring back the old name inside its rules. |
@@ -142,7 +142,7 @@ Apply to landing pages, campaign mails and triggered mails alike (`entity_type` 
 | Tool | What's possible |
 |------|------------------|
 | `create-workflow` | Create an **empty** workflow: `name`, `description`, optional `campaign_id`. Inactive, no graph, no start condition. |
-| `set-workflow-start-condition` | Set (replace) the single event that enrolls a person: `action` (a `name.context` key from `list-trigger-actions`) plus `source_id`, `class_id`, `subclass_id`, `product_ids` and a `value_min` / `value_max` range where applicable, and `allow_automation_origin` to opt into cascades. |
+| `set-workflow-start-condition` | Set (replace) the single event that enrolls a person: `action` (a `name.context` key from `list-trigger-actions`) plus `source_ids` or `campaign_id`, `class_id`, `subclass_id`, `product_ids` and a `value_min` / `value_max` range where applicable, and `allow_automation_origin` to opt into cascades. |
 | `set-workflow-graph` | Replace the graph with the **complete** set of `nodes` and `edges` and publish it as a new version. |
 | `update-workflow` | `name`, `description`, `reenrollment` (`ONCE` / `EVERY_TIME` / `EVERY_EVENT`), `active`. |
 
@@ -309,7 +309,7 @@ A hand-written action name is a webhook binding, not a signup binding. Never gue
 1. `create-trigger` with the name and description only.
 2. `list-trigger-actions` with no arguments for the catalog of `name.context` keys.
 3. `list-trigger-actions` with `action` for that key's sources, then with `action` plus `source_id` for its classes/answers. `source_id: 0` means "any"; `class_id: 0` means "any" and `-1` means sentiment "undecided".
-4. `set-trigger-action` with `id`, `action`, and the `source_id` / `class_id` / `product_ids` you resolved.
+4. `set-trigger-action` with `id`, `action`, and the `source_ids` (or `campaign_id`) / `class_id` / `product_ids` you resolved. For a landing page action: no source means any landing page, `source_ids` one or several chosen pages, `campaign_id` every landing page of that campaign including pages added later. `source_id` is deprecated in favour of `source_ids`; never send both. Read the returned `listens_to` back to the user.
 5. `instruct-assistant` with `entity_type: trigger` to write the body, subject and preheader.
 6. `update-trigger` with `active=true` — last, once the body looks right.
 
